@@ -11,7 +11,7 @@ description: >-
   Codex/Antigravity, generate AGENTS.md from CLAUDE.md, mirror skills to .agents, agent-neutral docs
   sync, sync user-level skills to Antigravity CLI global skill root.
 metadata:
-  version: "1.2.0"
+  version: "1.2.1"
 ---
 
 # agent-docs-sync — 멀티 에이전트 호환 지침·스킬 동기화
@@ -82,7 +82,7 @@ python sync_agent_docs.py            # 동기화 (발산한 AGENTS.md만 건너�
 python sync_agent_docs.py --force    # 발산한 AGENTS.md도 정본 기준으로 덮어쓰기
 ```
 
-**사본 갱신**: 루트 사본이 구버전이면 이 스킬의 스크립트로 바꾼다(구버전은 고아 정리 방어가 빠져 있을 수 있다). 바꾸기 전에 `diff`에서 사본에 손으로 더한 설정(예: `DOC_EXCLUDE_DIRS`에 더한 폴더)이 보이면 새 사본에 옮겨 넣는다. 차이가 그 설정뿐이면 사본은 최신이다.
+**사본 갱신**: 루트 사본이 구버전이면 이 스킬의 스크립트로 바꾼다(구버전은 고아 정리 방어가 빠져 있을 수 있다). 바꾸기 전에 `diff`에서 사본에 손으로 더한 설정(예: `DOC_EXCLUDE_DIRS`에 더한 폴더, `SKILL_EXCLUDE_*`를 줄여 자격증명까지 복제하게 한 설정)이 보이면 새 사본에 옮겨 넣는다. 차이가 그 설정뿐이면 사본은 최신이다.
 
 종료 코드: `0` 전부 최신/반영(경고 없음) · `2` **발산한 `AGENTS.md`나 접근 불가 경로를 건너뛰었거나, 원본을 지울 수 있는 링크 때문에 스킬 미러링을 건너뛰었거나, 스킬 frontmatter 검증 경고가 있음(나머지는 정상 동기화, 확인 필요, 실패 아님)** · `1` 기타 오류. 발산이 떠도 건너뛰는 것은 그 파일 하나뿐이라, 무관한 폴더의 묵은 발산 때문에 방금 고친 `CLAUDE.md`의 반영이 막히지 않는다. 끝의 `[요약]` 줄이 건너뛴 파일과 이유를 모아 보여 준다.
 
