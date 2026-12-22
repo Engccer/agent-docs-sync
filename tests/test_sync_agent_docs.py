@@ -15,6 +15,7 @@ NFD 별형 경로를 NFC 실파일로 해석(resolve)하므로 **살아 있는 A
   T4  진짜 고아(CLAUDE.md 삭제됨)는 여전히 정리된다
   T5·T6  접근 불가 경로 (test_unreachable_folder 참조)
   T7~T27 스킬 미러링 안전 가드, 고아 정리 최종 가드 (test_skill_safety 참조)
+  T28 병렬 세션 worktree 폴더 제외 (test_worktree_folder 참조)
 
 실행: python tests/test_sync_agent_docs.py  (표준 라이브러리만 사용, 종료 코드 0=통과)
 """
@@ -589,6 +590,24 @@ def test_skill_safety() -> list[str]:
     return failures
 
 
+def test_worktree_folder() -> list[str]:
+    """T28 — <repo>-wt(병렬 세션 worktree 모음)는 건드리지 않고, 비슷한 이름의 일반 폴더는 동기화한다."""
+    failures = []
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td).resolve()
+        (root / "CLAUDE.md").write_text("# 루트\n", encoding="utf-8")
+        for name in ("app-wt/feature", "app-wtf"):
+            (root / name).mkdir(parents=True)
+            (root / name / "CLAUDE.md").write_text("# 하위\n", encoding="utf-8")
+        mod = load_module(root)
+        mod.sync_docs(Args(), {})
+        if (root / "app-wt" / "feature" / "AGENTS.md").exists():
+            failures.append("T28 실패: worktree 폴더 안에 AGENTS.md를 만듦")
+        if not (root / "app-wtf" / "AGENTS.md").exists():
+            failures.append("T28 실패: 일반 폴더를 제외함")
+    return failures
+
+
 def main() -> int:
     failures = []
     with tempfile.TemporaryDirectory() as td:
@@ -657,6 +676,7 @@ def main() -> int:
 
     failures += test_unreachable_folder()
     failures += test_skill_safety()
+    failures += test_worktree_folder()
 
     if failures:
         print("\n".join(failures))

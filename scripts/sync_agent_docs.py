@@ -80,6 +80,9 @@ ROOT_REAL = os.path.normcase(str(ROOT))
 # 아래 폴더 안쪽은 walk 에서 가지치기해 건드리지 않는다.
 # (.claude/.agents 안의 CLAUDE.md 는 스킬 트리 소속 → 스킬 동기화가 따로 미러링.)
 DOC_EXCLUDE_DIRS = {".claude", ".agents", ".git", "__pycache__", "node_modules", ".venv", ".idea"}
+# 이름이 이렇게 끝나는 폴더도 제외한다. <repo>-wt 는 병렬 세션의 git worktree 를 모아 두는 곳이라,
+# 여기까지 훑으면 다른 세션이 작업 중인 AGENTS.md 를 고친다.
+DOC_EXCLUDE_SUFFIXES = ("-wt",)
 
 BODY_MARKER = "<!-- SYNC-BODY-START: 이 줄 아래 본문은 CLAUDE.md 와 100% 동일하게 자동 생성됨 -->"
 
@@ -234,7 +237,10 @@ def iter_nested_canonicals() -> tuple[list[Path], list[Path]]:
         )
 
     for dirpath, dirnames, _filenames in os.walk(ROOT, onerror=on_walk_error):
-        dirnames[:] = [d for d in dirnames if d not in DOC_EXCLUDE_DIRS]
+        dirnames[:] = [
+            d for d in dirnames
+            if d not in DOC_EXCLUDE_DIRS and not d.endswith(DOC_EXCLUDE_SUFFIXES)
+        ]
         # Windows 에서 claude.md / CLAUDE.MD 등 대소문자 변형도 인식.
         actual = next((f for f in _filenames if f.lower() == "claude.md"), None)
         if actual is not None:
