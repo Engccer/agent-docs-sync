@@ -11,7 +11,7 @@ description: >-
   Codex/Antigravity, generate AGENTS.md from CLAUDE.md, mirror skills to .agents, agent-neutral docs
   sync, sync user-level skills to Antigravity CLI global skill root.
 metadata:
-  version: "1.2.2"
+  version: "1.2.3"
 ---
 
 # agent-docs-sync — 멀티 에이전트 호환 지침·스킬 동기화

@@ -678,7 +678,7 @@ def validate_skills() -> list[str]:
         desc = data.get("description", "") if data else ""
         if not name:
             problems.append(f"{rel}: name 필드가 없음")
-        elif name != child.name:
+        elif norm_key(name) != norm_key(child.name):  # macOS 는 한글 폴더명을 NFD 로 돌려줄 수 있다
             problems.append(f"{rel}: name('{name}')가 폴더명('{child.name}')과 불일치 (표준은 일치 요구)")
         if not isinstance(desc, str) or not desc.strip():
             problems.append(f"{rel}: description 이 비어 있음")
